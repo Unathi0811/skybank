@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class SkybankApplication {
 
-	static void main(String[] args) {
-		SpringApplication.run(SkybankApplication.class, args);
-	}
+    static void main(String[] args) {
+        SpringApplication.run(SkybankApplication.class, args);
+    }
 
 }

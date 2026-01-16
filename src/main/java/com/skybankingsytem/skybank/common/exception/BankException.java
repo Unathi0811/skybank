@@ -9,4 +9,8 @@ public class BankException extends RuntimeException{
         this.message = message;
         this.httpStatus = httpStatus;
     }
+
+    public HttpStatus getStatus() {
+        return httpStatus;
+    }
 }

@@ -1,29 +1,35 @@
 package com.skybankingsytem.skybank.user.controller;
 
-//
+import com.skybankingsytem.skybank.common.response.ApiResponse;
 import com.skybankingsytem.skybank.user.dto.UserLoginDTO;
 import com.skybankingsytem.skybank.user.dto.UserLoginResponseDTO;
 import com.skybankingsytem.skybank.user.dto.UserRegisterDTO;
 import com.skybankingsytem.skybank.user.service.UserService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/user")
-@RequiredArgsConstructor(onConstructor_ = @Autowired)
+@RequiredArgsConstructor
 public class UserController {
+    //The controller does not implement business logic, that's I need the service which contains my rules
+    private final UserService userService;
 
-  private final UserService userService;
-
+    //listen for a post-request to "/register"
     @PostMapping("/register")
-    public UserLoginResponseDTO register(@Valid @RequestBody UserRegisterDTO registerDTO){
-       return userService.registerUser(registerDTO);
+    public ApiResponse<UserLoginResponseDTO> register(
+            //
+            @RequestBody UserRegisterDTO dto
+        ) {
+
+        return ApiResponse.success(userService.registerUser(dto));
     }
 
+    //listen for a post-request to "/login"
     @PostMapping("/login")
-    public UserLoginResponseDTO login(@Valid @RequestBody UserLoginDTO loginDTO){
-       return userService.logiUser(loginDTO);
+    public ApiResponse<UserLoginResponseDTO> login(
+            @RequestBody UserLoginDTO dto) {
+
+        return ApiResponse.success(userService.logiUser(dto));
     }
 }

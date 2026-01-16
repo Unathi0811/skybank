@@ -6,69 +6,52 @@ import com.skybankingsytem.skybank.user.dto.UserLoginDTO;
 import com.skybankingsytem.skybank.user.dto.UserLoginResponseDTO;
 import com.skybankingsytem.skybank.user.dto.UserRegisterDTO;
 import com.skybankingsytem.skybank.user.enums.UserRole;
+import com.skybankingsytem.skybank.user.mapper.UserMapper;
 import com.skybankingsytem.skybank.user.model.User;
 import com.skybankingsytem.skybank.user.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
-import java.util.Optional;
-
 @Service
-@RequiredArgsConstructor(onConstructor_ = @Autowired)
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepo userRepo;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
-
+    private final UserMapper userMapper;
 
     public UserLoginResponseDTO logiUser(UserLoginDTO loginDTO) {
-        User user = userRepo.findByEmail(loginDTO.getEmail()).orElseThrow(() -> new BankException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+
+        User user = userRepo.findByEmail(loginDTO.getEmail())
+                .orElseThrow(() -> new BankException(
+                        HttpStatus.UNAUTHORIZED, "Invalid email or password"));
 
         if (!passwordEncoder.matches(loginDTO.getPassword(), user.getPassword())) {
             throw new BankException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
         String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
-
-
-        return buildResponseDTO(user, token);
+        return userMapper.toLoginResponseDTO(user, token);
     }
 
     public UserLoginResponseDTO registerUser(UserRegisterDTO registerDTO) {
 
-        // Do shinanigans
-        Optional<User> user = userRepo.findByEmail(registerDTO.getEmail());
-
-        if (user.isPresent()) {
-            throw new BankException(HttpStatus.UNAUTHORIZED, "User already exist");
+        if (userRepo.findByEmail(registerDTO.getEmail()).isPresent()) {
+            throw new BankException(HttpStatus.CONFLICT, "User already exists");
         }
 
-        String password = passwordEncoder.encode(registerDTO.getPassword());
+        User user = new User();
+        user.setEmail(registerDTO.getEmail());
+        user.setName(registerDTO.getName());
+        user.setPassword(passwordEncoder.encode(registerDTO.getPassword()));
+        user.setRole(UserRole.CUSTOMER);
 
-        User newUser = new User();
-        newUser.setRole(UserRole.CUSTOMER);
-        newUser.setEmail(newUser.getEmail());
-        newUser.setPassword(password);
+        userRepo.save(user);
 
-        userRepo.save(newUser);
-
-
-        String token = jwtService.generateToken(newUser.getEmail(), newUser.getRole().name());
-
-
-        return buildResponseDTO(newUser, token);
-
+        String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
+        return userMapper.toLoginResponseDTO(user, token);
     }
-
-    private UserLoginResponseDTO buildResponseDTO(User user, String token) {
-        return UserLoginResponseDTO.builder().token(token).name(user.getEmail()).email(user.getEmail()).build();
-    }
-
 }

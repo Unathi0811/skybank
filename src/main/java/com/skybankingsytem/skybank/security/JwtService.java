@@ -1,49 +1,43 @@
 package com.skybankingsytem.skybank.security;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.stereotype.Component;
-import java.security.Key;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
-@Component
+@Service
 public class JwtService {
 
-    private final String secret = "SuperSecretKeyForJWTsMustBeLongEnough123!";
-    private final long expirationMillis = 1000 * 60 * 60; // 1 hour
+    private static final String SECRET = "VERY_SECURE_SECRET_KEY_CHANGE_ME_MUST_BE_LONG_ENOUGH";
+    private static final long EXPIRATION = 1000 * 60 * 60; // 1 hour
 
-    private Key getSigningKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
     }
 
     public String generateToken(String email, String role) {
         return Jwts.builder()
-                .setSubject(email)
+                .subject(email)
                 .claim("role", role)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + expirationMillis))
-                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + EXPIRATION))
+                .signWith(getSigningKey()) // Use the SecretKey object directly
                 .compact();
     }
 
-    public boolean validateToken(String token) {
-        try {
-            Jwts.parser().setSigningKey(getSigningKey()).build().parseClaimsJws(token);
-            return true;
-        } catch (JwtException e) {
-            return false;
-        }
+    public Claims extractClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     public String extractEmail(String token) {
-        Claims claims = Jwts.parser().setSigningKey(getSigningKey())
-                .build().parseClaimsJws(token).getBody();
-        return claims.getSubject();
-    }
-
-    public String extractRole(String token) {
-        Claims claims = Jwts.parser().setSigningKey(getSigningKey())
-                .build().parseClaimsJws(token).getBody();
-        return claims.get("role", String.class);
+        return extractClaims(token).getSubject();
     }
 }

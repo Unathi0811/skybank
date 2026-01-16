@@ -1,17 +1,15 @@
 package com.skybankingsytem.skybank.user.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+@Data
 @Builder
-@Getter
-@Setter
 @AllArgsConstructor
+@NoArgsConstructor // Added this
+//UserLoginResponseDTO is a Data Transfer Object that represents the information the backend sends back to the client after a user successfully logs in or registers.
 public class UserLoginResponseDTO {
-    String email;
-    String name;
-    String token;
-    String status;
+    private String email;
+    private String name;
+    private String token;
+    private String status;
 }
