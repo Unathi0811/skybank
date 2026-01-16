@@ -1,20 +1,12 @@
 package com.skybankingsytem.skybank.user.mapper;
 
 import com.skybankingsytem.skybank.user.dto.UserLoginResponseDTO;
+import com.skybankingsytem.skybank.user.dto.UserRegisterResponseDTO;
 import com.skybankingsytem.skybank.user.model.User;
-import org.springframework.stereotype.Component;
 
-@Component
-public class UserMapper {
+public interface UserMapper {
 
-    /**
-     * Converts a User entity to UserLoginResponseDTO
-     */
-    public UserLoginResponseDTO toLoginResponseDTO(User user, String token) {
-        return UserLoginResponseDTO.builder()
-                .email(user.getEmail())
-                .name(user.getName() != null ? user.getName() : user.getEmail())
-                .token(token)
-                .build();
-    }
+    UserLoginResponseDTO toLoginResponseDTO(User user, String token);
+
+    UserRegisterResponseDTO toRegisterResponseDTO(User user, String token);
 }

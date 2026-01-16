@@ -5,6 +5,7 @@ import com.skybankingsytem.skybank.security.JwtService;
 import com.skybankingsytem.skybank.user.dto.UserLoginDTO;
 import com.skybankingsytem.skybank.user.dto.UserLoginResponseDTO;
 import com.skybankingsytem.skybank.user.dto.UserRegisterDTO;
+import com.skybankingsytem.skybank.user.dto.UserRegisterResponseDTO;
 import com.skybankingsytem.skybank.user.enums.UserRole;
 import com.skybankingsytem.skybank.user.mapper.UserMapper;
 import com.skybankingsytem.skybank.user.model.User;
@@ -37,7 +38,7 @@ public class UserService {
         return userMapper.toLoginResponseDTO(user, token);
     }
 
-    public UserLoginResponseDTO registerUser(UserRegisterDTO registerDTO) {
+    public UserRegisterResponseDTO registerUser(UserRegisterDTO registerDTO) {
 
         if (userRepo.findByEmail(registerDTO.getEmail()).isPresent()) {
             throw new BankException(HttpStatus.CONFLICT, "User already exists");
@@ -52,6 +53,8 @@ public class UserService {
         userRepo.save(user);
 
         String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
-        return userMapper.toLoginResponseDTO(user, token);
+
+        return userMapper.toRegisterResponseDTO(user, token);
     }
+
 }
